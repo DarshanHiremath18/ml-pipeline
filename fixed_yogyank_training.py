@@ -23,8 +23,11 @@ print(df.head())
 #     "defaulted_in_next_12_months"
 # ]
 
-# train_df = df[df["application_year"] < 2024]
-# valid_df = df[df["application_year"] == 2024]
+train_df = df[df["application_year"] < 2024]
+valid_df = df[df["application_year"] == 2024]
+
+print(train_df.shape)
+print(valid_df.shape)
 
 # TARGET = "target_entitlement_score"
 

@@ -18,10 +18,7 @@ df = pd.read_csv(
 print(df.shape)
 print(df.head())
 
-# DROP_COLS = [
-#     "farmer_id",
-#     "defaulted_in_next_12_months"
-# ]
+
 
 train_df = df[df["application_year"] < 2024]
 valid_df = df[df["application_year"] == 2024]
@@ -29,69 +26,79 @@ valid_df = df[df["application_year"] == 2024]
 print(train_df.shape)
 print(valid_df.shape)
 
-# TARGET = "target_entitlement_score"
+DROP_COLS = [
+    "farmer_id",
+    "defaulted_in_next_12_months"
+]
 
-# X_train = train_df.drop(columns=[TARGET])
-# y_train = train_df[TARGET]
+TARGET = "target_entitlement_score"
 
-# X_valid = valid_df.drop(columns=[TARGET])
-# y_valid = valid_df[TARGET]
+X_train = train_df.drop(columns=[TARGET])
+y_train = train_df[TARGET]
 
-# num_features = [
-#     "application_year",
-#     "land_area_acres",
-#     "historical_repayment_score",
-#     "annual_income_inr",
-#     "liability_ratio_pct",
-#     "rainfall_deviation_pct",
-#     "ndvi_score"
-# ]
+X_valid = valid_df.drop(columns=[TARGET])
+y_valid = valid_df[TARGET]
 
-# cat_features = [
-#     "district",
-#     "crop_type",
-#     "pm_kisan_status",
-#     "irrigation_type",
-#     "land_ownership",
-#     "soil_type",
-#     "sales_channel"
-# ]
+num_features = [
+    "application_year",
+    "land_area_acres",
+    "historical_repayment_score",
+    "annual_income_inr",
+    "liability_ratio_pct",
+    "rainfall_deviation_pct",
+    "ndvi_score"
+]
 
-# num_pipeline = Pipeline([
-#     ("imputer", SimpleImputer(strategy="median"))
-# ])
+cat_features = [
+    "district",
+    "crop_type",
+    "pm_kisan_status",
+    "irrigation_type",
+    "land_ownership",
+    "soil_type",
+    "sales_channel"
+]
 
-# cat_pipeline = Pipeline([
-#     ("imputer", SimpleImputer(strategy="most_frequent")),
-#     ("encoder", OneHotEncoder(handle_unknown="ignore"))
-# ])
+num_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="median"))
+])
 
+cat_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("encoder", OneHotEncoder(handle_unknown="ignore"))
+])
+print(num_pipeline)
+print(cat_pipeline)
 
-# preprocessor = ColumnTransformer(
-#     transformers=[
-#         ("num", num_pipeline, num_features),
-#         ("cat", cat_pipeline, cat_features)
-#     ]
-# )
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("num", num_pipeline, num_features),
+        ("cat", cat_pipeline, cat_features)
+    ]
+)
+print(preprocessor)
 
-# model = xgb.XGBRegressor(
-#     n_estimators=100,
-#     max_depth=4,
-#     random_state=42
-# )
+model = xgb.XGBRegressor(
+    n_estimators=100,
+    max_depth=4,
+    random_state=42
+)
 
-# pipeline = Pipeline([
-#     ("preprocessor", preprocessor),
-#     ("model", model)
-# ])
+pipeline = Pipeline([
+    ("preprocessor", preprocessor),
+    ("model", model)
+])
+print("Training model...")
 
-# preds = pipeline.predict(X_valid)
+pipeline.fit(X_train, y_train)
 
-# score = r2_score(y_valid, preds)
+preds = pipeline.predict(X_valid)
 
-# print(score)
+score = r2_score(y_valid, preds)
 
-# joblib.dump(
-#     pipeline,
-#     "artifacts/yogyank_pipeline.pkl"
-# )
+print(score)
+
+joblib.dump(
+    pipeline,
+    "artifacts/fixed_yogyank_pipeline.pkl"
+)
